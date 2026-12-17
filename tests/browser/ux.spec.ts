@@ -289,7 +289,7 @@ for (const width of [1440, 900, 390]) {
       if (width <= 800) {
         await page.getByRole("button", { name: "Workspace actions" }).click();
         const actions = page.getByRole("dialog", { name: "Workspace actions" });
-        await expect(actions.getByRole("button", { name: "Toggle color theme" })).toBeVisible();
+        await expect(actions.getByRole("button", { name: "Color theme" })).toBeVisible();
         await expect(actions.getByRole("link", { name: "Gerrit" })).toBeVisible();
         await page.keyboard.press("Escape");
         await expect(page.getByRole("button", { name: "Workspace actions" })).toBeFocused();
@@ -568,4 +568,25 @@ test("landing and dashboard retain mobile controls, filtering has an escape rout
   await noPageOverflow(page);
   await page.getByRole("button", { name: "Workspace actions" }).click();
   await expect(page.getByRole("dialog").getByRole("button", { name: "Change dashboard profile" })).toBeVisible();
+});
+
+test("theme menu switches between all color schemes and persists selection", async ({ page }) => {
+  await mockChange(page);
+  await page.goto(`/?url=${encodeURIComponent(sourceUrl)}`);
+  await expect(page.getByText("boot_with_diagnostics();", { exact: false })).toBeVisible();
+
+  const trigger = page.getByRole("button", { name: "Color theme" });
+  await trigger.click();
+  const menu = page.getByRole("menu", { name: "Color theme" });
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(5);
+
+  await menu.getByRole("menuitemradio", { name: "Classic Gerrit (2.x)" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "gwt-legacy");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "gwt-legacy");
+
+  await trigger.click();
+  await page.getByRole("menuitemradio", { name: "PolyGerrit Dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "polygerrit-dark");
 });

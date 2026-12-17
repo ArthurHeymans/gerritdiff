@@ -1,5 +1,5 @@
 import type { CodeViewOptions } from "@pierre/diffs";
-import type { GerritDiffTheme } from "@/lib/theme";
+import { themeColorScheme, type GerritDiffTheme } from "@/lib/theme";
 
 export const WHITESPACE_MARKER_CSS = `
   :is(:host([data-show-whitespace]), [data-show-whitespace]) [data-whitespace-marker="space"] { color: transparent; background-image: radial-gradient(circle, color-mix(in srgb, var(--diffs-fg) 42%, transparent) 1px, transparent 1.2px); background-position: .5ch center; background-repeat: repeat-x; background-size: 1ch 100%; }
@@ -18,15 +18,17 @@ export function createCodeViewDiffOptions<T>({
   tabSize: number;
   unsafeCSS?: string;
 }): CodeViewOptions<T> {
+  const scheme = themeColorScheme(theme);
+  const themeBgOverride = theme === "polygerrit-dark" ? ":host { --diffs-bg: #242529; }" : "";
   return {
-    themeType: theme,
-    theme: theme === "dark" ? "pierre-dark" : "pierre-light",
+    themeType: scheme,
+    theme: scheme === "dark" ? "pierre-dark" : "pierre-light",
     diffStyle,
     diffIndicators: "bars",
     overflow: "scroll",
     lineDiffType: "word-alt",
     hunkSeparators: "line-info-basic",
-    unsafeCSS: `:host { --diffs-tab-size: ${tabSize}; } ${WHITESPACE_MARKER_CSS} ${unsafeCSS}`,
+    unsafeCSS: `:host { --diffs-tab-size: ${tabSize}; } ${themeBgOverride} ${WHITESPACE_MARKER_CSS} ${unsafeCSS}`,
   };
 }
 

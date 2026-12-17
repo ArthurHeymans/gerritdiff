@@ -11,7 +11,7 @@ const modules = {
     export const usePathname = () => globalThis.testNavigation.pathname;
     export const useSearchParams = () => globalThis.testNavigation.params;
   `,
-  "@/lib/theme": `export const useGerritDiffTheme = () => 'light'; export const setGerritDiffTheme = () => {};`,
+  "@/lib/theme": `export const GERRITDIFF_THEMES = [{ id: 'light', label: 'Light', colorScheme: 'light', swatch: '#7158d9' }, { id: 'dark', label: 'Dark', colorScheme: 'dark', swatch: '#111114' }, { id: 'polygerrit-light', label: 'PolyGerrit Light', colorScheme: 'light', swatch: '#1a73e8' }, { id: 'polygerrit-dark', label: 'PolyGerrit Dark', colorScheme: 'dark', swatch: '#202124' }, { id: 'gwt-legacy', label: 'Classic Gerrit (2.x)', colorScheme: 'light', swatch: '#e5ecf9' }]; export const themeColorScheme = (t) => (t === 'dark' || t === 'polygerrit-dark' ? 'dark' : 'light'); export const useGerritDiffTheme = () => 'light'; export const setGerritDiffTheme = () => {};`,
   "@/components/change-review": `
     import { createElement } from 'react';
     export const ChangeReview = ({data}) => createElement('div', {'data-revision': data.revisionNumber});

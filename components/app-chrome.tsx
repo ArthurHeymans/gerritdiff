@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Moon, MoreHorizontal, Search, Sun, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, Check, MoreHorizontal, Palette, Search, X } from "lucide-react";
 import { Dialog } from "@/components/dialog";
-import { setGerritDiffTheme, useGerritDiffTheme } from "@/lib/theme";
+import { GERRITDIFF_THEMES, setGerritDiffTheme, useGerritDiffTheme } from "@/lib/theme";
 
 export function Logo() {
   return (
@@ -29,10 +29,65 @@ export function HomeLink() {
 
 export function ThemeButton() {
   const theme = useGerritDiffTheme();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   return (
-    <button className="icon-button" onClick={() => setGerritDiffTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle color theme">
-      {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-    </button>
+    <div ref={containerRef} className="theme-picker">
+      <button
+        ref={triggerRef}
+        type="button"
+        className="icon-button"
+        onClick={() => setOpen((current) => !current)}
+        aria-label="Color theme"
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
+        <Palette size={17} />
+      </button>
+      {open && (
+        <div className="theme-picker-menu" role="menu" aria-label="Color theme">
+          {GERRITDIFF_THEMES.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={theme === option.id}
+              className={theme === option.id ? "active" : undefined}
+              onClick={() => {
+                setGerritDiffTheme(option.id);
+                setOpen(false);
+              }}
+            >
+              <span className="theme-swatch" style={{ background: option.swatch }} aria-hidden="true" />
+              <span>{option.label}</span>
+              {theme === option.id && <Check size={14} aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
